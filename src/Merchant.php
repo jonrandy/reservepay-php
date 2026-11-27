@@ -47,12 +47,12 @@ use WebFunction\JsonParseError;
  * @psalm-type ActivityLogAttributes = array{created_at: int|float, activity_type: 'COMMUNICATION_CHANNEL_ACTIVATED'|'DISPUTE_CHALLENGED'|'DISPUTE_CONCEDED'|'DISPUTE_ESCALATED'|'INVITATION_ACCEPTED'|'PAYMENT_CANCELLED'|'PAYMENT_CAPTURED'|'PAYMENT_REVERSED'|'PAYMENT_VOIDED'|'PAYOUT_AUTHORIZED'|'PAYOUT_CREATED'|'PAYOUT_REJECTED'|'PAYOUT_REQUESTED'|'PLAN_SWITCHED'|'REFUND_CREATED'|'USER_INVITED'|'USER_REMOVED', actor_type: 'USER'|'API_KEY'|'SYSTEM', actor_email?: string|null, actor_key_id?: string|null, parent_type?: 'PAYMENT'|null, parent_id?: string|null, object_id?: string|null, object_type?: 'PAYMENT'|'REFUND'|'DISPUTE'|'PAYOUT'|null, user_email?: string|null, new_plan_id?: string|null, new_plan_name?: string|null, previous_plan_id?: string|null, previous_plan_name?: string|null}
  * @phpstan-type ApiRequestLogAttributes = array{created_at: int|float, status: int|float, endpoint: string, ip_address?: string|null, source: 'API'|'DASHBOARD', user_email?: string|null, user_agent?: string|null}
  * @psalm-type ApiRequestLogAttributes = array{created_at: int|float, status: int|float, endpoint: string, ip_address?: string|null, source: 'API'|'DASHBOARD', user_email?: string|null, user_agent?: string|null}
- * @phpstan-type BatchAttributes = array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float}
- * @psalm-type BatchAttributes = array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float}
+ * @phpstan-type BatchAttributes = array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED'|'FAILED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float, awaiting_authorization: bool}
+ * @psalm-type BatchAttributes = array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED'|'FAILED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float, awaiting_authorization: bool}
  * @phpstan-type CommunicationChannelAttributes = array{communication_channel_id: string, delivery: 'email'|'sms', email?: string|null, sender_name?: string|null, active: true|false, status: 'active'|'pending_setup'|'inactive'}
  * @psalm-type CommunicationChannelAttributes = array{communication_channel_id: string, delivery: 'email'|'sms', email?: string|null, sender_name?: string|null, active: true|false, status: 'active'|'pending_setup'|'inactive'}
- * @phpstan-type DisputeAttributes = array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, evidences: list<DisputeEvidenceAttributes>}
- * @psalm-type DisputeAttributes = array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, evidences: list<DisputeEvidenceAttributes>}
+ * @phpstan-type DisputeAttributes = array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, challenge_fee_waived: true|false, evidences: list<DisputeEvidenceAttributes>, entries: list<EntryAttributes>}
+ * @psalm-type DisputeAttributes = array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, challenge_fee_waived: true|false, evidences: list<DisputeEvidenceAttributes>, entries: list<EntryAttributes>}
  * @phpstan-type NotificationTopicAttributes = array{id: string, name: 'api_key'|'billing'|'dispute'|'fraud'|'incident'|'installation_key'|'payout'|'plan'|'planned_maintenance'|'team'|'webhook', display_name: string, category?: 'api_key'|'billing'|'dispute'|'fraud'|'incident'|'installation_key'|'payout'|'plan'|'planned_maintenance'|'team'|'webhook'|null}
  * @psalm-type NotificationTopicAttributes = array{id: string, name: 'api_key'|'billing'|'dispute'|'fraud'|'incident'|'installation_key'|'payout'|'plan'|'planned_maintenance'|'team'|'webhook', display_name: string, category?: 'api_key'|'billing'|'dispute'|'fraud'|'incident'|'installation_key'|'payout'|'plan'|'planned_maintenance'|'team'|'webhook'|null}
  * @phpstan-type EmailRecipientAttributes = array{email: string, language: 'en'|'th', notification_topics: list<NotificationTopicAttributes>}
@@ -381,15 +381,18 @@ final class Client
      *
      * Cancels a payment that should not go through. The customer is not charged for a cancelled payment.
      *
-     * Payments in a `PENDING` status, and payments in a `SUCCESSFUL` status that have not been
-     * settled yet, can be cancelled. Once a payment is cancelled, its status changes to `CANCELLED`.
+     * Payments in a `PENDING` status, payments in an `AUTHORIZED` status whose authorization has not
+     * expired yet, and payments in a `SUCCESSFUL` status that have not been settled yet, can be
+     * cancelled. Cancelling an `AUTHORIZED` payment releases the hold on the customer's funds. Once a
+     * payment is cancelled, its status changes to `CANCELLED`.
      * @param array{payment_id: string} $args
      * @return bool
      * @throws BadRequestError NOT_FOUND - This error occurs when no payment with the provided ID exists in your
      * merchant account. Double check that you're using the correct payment ID.
      * @throws BadRequestError NOT_CANCELLABLE - Payment is not eligible for cancellation. This can happen if the payment is
-     * not in a `PENDING` or `SUCCESSFUL` status, has already been settled, or its
-     * payment method does not support cancellations.
+     * not in a `PENDING`, `AUTHORIZED` or `SUCCESSFUL` status, its authorization has
+     * expired, it has already been settled, or its payment method does not support
+     * cancellations.
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
      * @throws JsonParseError Response body wasn't valid JSON.
      */
@@ -776,18 +779,18 @@ final class Client
      *
      * This endpoint provides comprehensive search functionality using the SearchIndex infrastructure,
      * allowing you to filter payouts by various criteria including status, payout method, currency,
-     * amount ranges, and date ranges.
+     * batch, amount ranges, and date ranges.
      *
      * The response includes pagination controls with `previous` and `next` cursors that can be used
      * to navigate through the payout history efficiently.
      *
      * ### Features:
      * - **Full-text search**: Search across payout content
-     * - **Advanced filtering**: Filter by status, payout method, currency, amount, and dates
+     * - **Advanced filtering**: Filter by status, payout method, currency, batch, amount, and dates
      * - **Date range support**: Support for specific dates, datetimes, date ranges, datetime ranges, and keywords
      * - **Pagination**: Efficient cursor-based pagination
      * - **Merchant-scoped**: Only returns payouts for the authenticated merchant
-     * @param array{per_page?: int|float, page?: int|float, status?: 'SUCCESSFUL'|'SENT'|'PENDING'|'FAILED'|'CANCELLED'|'REQUESTED', created_at?: string, paid_at?: string, sent_at?: string, payout_method?: string, currency?: string, amount?: string, bank_code?: string, contact_id?: string, terms?: string} $args
+     * @param array{per_page?: int|float, page?: int|float, status?: 'SUCCESSFUL'|'SENT'|'PENDING'|'FAILED'|'CANCELLED'|'REQUESTED', created_at?: string, paid_at?: string, sent_at?: string, payout_method?: string, currency?: string, amount?: string, bank_code?: string, contact_id?: string, batch_id?: string, terms?: string} $args
      * @return FilterPayoutsPage
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
      * @throws JsonParseError Response body wasn't valid JSON.
@@ -873,9 +876,9 @@ final class Client
      *
      * Retrieve a batch by ID, including its current status, any prepare or processing error,
      * the preview download URL when prepare has completed, and the result download URL when
-     * processing has completed.
+     * processing has completed. `awaiting_authorization` is true when any payout in the batch is still requested.
      * @param array{batch_id: string} $args
-     * @return array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float}
+     * @return array{batch_id: string, type: 'PAYMENT_LINK'|'PAYOUT', status: 'CREATED'|'PREPARING'|'PREPARED'|'PROCESSING'|'COMPLETED'|'FAILED', output_url?: string|null, preview_url?: string|null, error_message?: string|null, created_at: int|float, awaiting_authorization: bool}
      * @throws BadRequestError NOT_FOUND - The batch was not found.
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
      * @throws JsonParseError Response body wasn't valid JSON.
@@ -927,7 +930,7 @@ final class Client
      *
      * Returns the details of a specific dispute.
      * @param array{dispute_id: string} $args
-     * @return array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, evidences: list<DisputeEvidenceAttributes>}
+     * @return array{dispute_id: string, payment_id: string, contact_id?: string|null, message?: string|null, status: 'OPEN'|'CHALLENGED'|'REOPENED'|'ESCALATED'|'WON'|'LOST'|'EXPIRED', challenge_received_at?: int|float|null, escalation_received_at?: int|float|null, won_at?: int|float|null, lost_at?: int|float|null, amount: int|float, currency: string, reason: string, suggested_evidence: list<'cancellation_policy'|'cancellation_request_records'|'common_evidence'|'customer_communication'|'device_id_ip_data'|'marketing_materials'|'payment_logs'|'payment_processing_records'|'receipt'|'refund_issuance'|'refund_policy'|'refund_records'|'return_policy'|'shipping_documentation'|'supplier_certification'|'technical_support_logs'|'transaction_history'|'transaction_logs'>, deadline_at?: int|float|null, created_at: int|float, fees: list<FeeAttributes>, conceded: true|false, challenge_fee_waived: true|false, evidences: list<DisputeEvidenceAttributes>, entries: list<EntryAttributes>}
      * @throws BadRequestError NOT_FOUND - The specified dispute was not found.
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
      * @throws JsonParseError Response body wasn't valid JSON.
@@ -1352,6 +1355,8 @@ final class Client
      * ## List batches
      *
      * Returns a paginated list of batches for the authenticated merchant, newest first.
+     * A caller only receives batch types their permissions allow.
+     * `awaiting_authorization` is true when any payout in the batch is still requested.
      *
      * Optionally filter by `type` to return only batches of that kind (for example `PAYMENT_LINK`).
      * @param array{type?: 'PAYMENT_LINK'|'PAYOUT', per_page?: int|float, after?: string, before?: string} $args
