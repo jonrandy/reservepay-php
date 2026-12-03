@@ -69,6 +69,8 @@ use WebFunction\JsonParseError;
  * @psalm-type EventDeliveryAttributes = array{event_id: string, event_delivery_id: string, status_code: int|float, failure_code?: string|null, url?: string|null, occurrences: int|float, created_at: int|float, payload: array<string, mixed>}
  * @phpstan-type PaymentActivityAttributes = array{created_at: int|float, activity: 'dispute_lost'|'dispute_opened'|'dispute_reopened'|'dispute_won'|'payment_authorized'|'payment_cancelled'|'payment_checked_out'|'payment_completed'|'payment_created'|'payment_redirect_url_accessed'|'payment_reversed'|'payment_selected'|'payment_voided'|'refund_completed'|'refund_created'|'refund_failed'|'refund_initiated', path?: string|null, ip_address?: string|null, severity: 'INFO'|'WARN'|'ERROR', request?: array<string, mixed>|null, response?: mixed|null, event_deliveries?: list<EventDeliveryAttributes>|null, payment_status?: string|null}
  * @psalm-type PaymentActivityAttributes = array{created_at: int|float, activity: 'dispute_lost'|'dispute_opened'|'dispute_reopened'|'dispute_won'|'payment_authorized'|'payment_cancelled'|'payment_checked_out'|'payment_completed'|'payment_created'|'payment_redirect_url_accessed'|'payment_reversed'|'payment_selected'|'payment_voided'|'refund_completed'|'refund_created'|'refund_failed'|'refund_initiated', path?: string|null, ip_address?: string|null, severity: 'INFO'|'WARN'|'ERROR', request?: array<string, mixed>|null, response?: mixed|null, event_deliveries?: list<EventDeliveryAttributes>|null, payment_status?: string|null}
+ * @phpstan-type CommunicationDeliveryAttributes = array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'QUEUED'|'PROCESSING'|'ACCEPTED'|'FAILED', created_at: int|float, accepted_at?: int|float|null}
+ * @psalm-type CommunicationDeliveryAttributes = array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'QUEUED'|'PROCESSING'|'ACCEPTED'|'FAILED', created_at: int|float, accepted_at?: int|float|null}
  * @phpstan-type PlannedMaintenanceAttributes = array{id: string, service_name: string, affected_services: list<'api'|'vault'|'relay'|'wallet'|'merchant-dashboard'|'website'|'developer'>, status: 'pending'|'in_progress'|'completed', start_at: int|float, end_at: int|float, expected_impact: 'no_impact'|'intermittent_service'|'temporary_unavailable', expected_impact_description: string, purpose: string, action_required: 'no_action'|'pause_transactions'}
  * @psalm-type PlannedMaintenanceAttributes = array{id: string, service_name: string, affected_services: list<'api'|'vault'|'relay'|'wallet'|'merchant-dashboard'|'website'|'developer'>, status: 'pending'|'in_progress'|'completed', start_at: int|float, end_at: int|float, expected_impact: 'no_impact'|'intermittent_service'|'temporary_unavailable', expected_impact_description: string, purpose: string, action_required: 'no_action'|'pause_transactions'}
  * @phpstan-type PlanSkuAttributes = array{code: string, category: 'DISPUTE'|'INSTALLMENT'|'PLAN'|'PAYOUT'|'REFUND'|'METADATA'|'VIRTUAL_ACCOUNT'|'BANK_ACCOUNT_VALIDATION'|'COMMUNICATION'|'PAYMENT', unit_price?: int|float|null, percentage_fee?: int|float|null, fee_calculation_method: 'SUM'|'HIGHER_OF'|'LOWER_OF', discount_unit_price?: int|float|null, discount_percentage_fee?: int|float|null, discount_minimum_billable_amount?: int|float|null, discount_maximum_billable_amount?: int|float|null, discount_maximum_monthly_uses?: int|float|null, discount_shared_monthly_uses: true|false}
@@ -915,7 +917,7 @@ final class Client
      *
      * Retrieves a communication delivery queued by send-payment-link, including its latest status.
      * @param array{communication_delivery_id: string} $args
-     * @return array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'queued'|'processing'|'accepted'|'failed', created_at: int|float, accepted_at?: int|float|null}
+     * @return array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'QUEUED'|'PROCESSING'|'ACCEPTED'|'FAILED', created_at: int|float, accepted_at?: int|float|null}
      * @throws BadRequestError NOT_FOUND - The communication delivery does not exist for this merchant.
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
      * @throws JsonParseError Response body wasn't valid JSON.
@@ -1599,6 +1601,25 @@ final class Client
     public function listPaymentActivities(array $args): array
     {
         return $this->client->call('list-payment-activities', $args);
+    }
+
+    /**
+     * ## List communication deliveries for a payment link
+     *
+     * Returns a paginated list of the email and SMS deliveries queued by send-payment-link
+     * for a specific payment link, newest first.
+     * @param array{payment_link_id: string, per_page?: int|float, after?: string, before?: string} $args
+     * @return ListPaymentLinkCommunicationDeliveriesPage
+     * @throws BadRequestError NOT_FOUND - This error occurs when no payment link with the provided ID exists in your
+     * merchant account.
+     * @throws UnexpectedStatusCodeError Non-200, non-400 response.
+     * @throws JsonParseError Response body wasn't valid JSON.
+     */
+    public function listPaymentLinkCommunicationDeliveries(array $args): ListPaymentLinkCommunicationDeliveriesPage
+    {
+        $raw = $this->client->call('list-payment-link-communication-deliveries', $args);
+        /** @var Page $raw */
+        return new ListPaymentLinkCommunicationDeliveriesPage($raw);
     }
 
     /**
@@ -2836,7 +2857,7 @@ final class Client
      * Queues a payment link for delivery through an active email or SMS communication channel.
      * The recipient is validated and normalized according to the selected channel.
      * @param array{payment_link_id: string, communication_channel_id: string, recipient: string} $args
-     * @return array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'queued'|'processing'|'accepted'|'failed', created_at: int|float, accepted_at?: int|float|null}
+     * @return array{communication_delivery_id: string, communication_channel_id: string, payment_link_id: string, delivery: 'email'|'sms', recipient: string, contact_id?: string|null, status: 'QUEUED'|'PROCESSING'|'ACCEPTED'|'FAILED', created_at: int|float, accepted_at?: int|float|null}
      * @throws BadRequestError NOT_FOUND - The payment link or communication channel does not exist for this merchant.
      * @throws BadRequestError BAD_REQUEST - The payment link, channel, or recipient cannot be used for this delivery.
      * @throws UnexpectedStatusCodeError Non-200, non-400 response.
@@ -4428,6 +4449,64 @@ final class ListMonthlyBillingArchivesPage implements \IteratorAggregate, \Count
 
     /**
      * @return list<MonthlyBillingArchiveAttributes>
+     */
+    public function getItems(): array
+    {
+        return $this->page->getItems();
+    }
+
+    public function hasNext(): bool
+    {
+        return $this->page->hasNext();
+    }
+
+    public function hasPrevious(): bool
+    {
+        return $this->page->hasPrevious();
+    }
+
+    public function nextPage(): ?self
+    {
+        $next = $this->page->nextPage();
+        return $next === null ? null : new self($next);
+    }
+
+    public function previousPage(): ?self
+    {
+        $prev = $this->page->previousPage();
+        return $prev === null ? null : new self($prev);
+    }
+
+    public function count(): int
+    {
+        return $this->page->count();
+    }
+
+    public function getIterator(): \ArrayIterator
+    {
+        return $this->page->getIterator();
+    }
+}
+
+/**
+ * A page of results, wrapping the real \WebFunction\Page instance with
+ * item-level typing on getItems() that the real class's own PHPDoc
+ * (`@return array<int, mixed>`) can't provide by itself.
+ *
+ * @phpstan-import-type CommunicationDeliveryAttributes from Client
+ * @psalm-import-type CommunicationDeliveryAttributes from Client
+ */
+final class ListPaymentLinkCommunicationDeliveriesPage implements \IteratorAggregate, \Countable
+{
+    private Page $page;
+
+    public function __construct(Page $page)
+    {
+        $this->page = $page;
+    }
+
+    /**
+     * @return list<CommunicationDeliveryAttributes>
      */
     public function getItems(): array
     {
